@@ -28,6 +28,17 @@ jobs:
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_PATH" "$ANDROID_HOME" "$HOME/.android/debug.keystore" > "$HOME/.config/godot/editor_settings-4.3.tres"
+      - name: Verify Android toolchain
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          TEMPLATE="$HOME/.local/share/godot/export_templates/4.3.stable"
+          if [ ! -s "$TEMPLATE/android_debug.apk" ]; then
+            mkdir -p "$TEMPLATE"
+            curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/templates.zip
+            unzip -j -o /tmp/templates.zip templates/android_debug.apk templates/android_release.apk -d "$TEMPLATE"
+          fi
+          test -s "$TEMPLATE/android_debug.apk"
       - name: Import and check scripts
         run: |
           godot --headless --editor --import --path . 
@@ -35,7 +46,7 @@ jobs:
       - name: Export APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug Android build/Motion-X.apk
+          godot --verbose --headless --path . --export-debug Android build/Motion-X.apk
           test -s build/Motion-X.apk
       - uses: actions/upload-artifact@v4
         with:
