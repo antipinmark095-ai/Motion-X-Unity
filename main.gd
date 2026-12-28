@@ -114,10 +114,10 @@ func import_image():
 	dialog.use_native_dialog = true
 	dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg, *.webp, *.ogv ; Медиа", "*.ogv ; Видео Ogg Theora"])
 	add_child(dialog)
-	dialog.files_selected.connect(func(paths):
+	dialog.files_selected.connect(func(paths: PackedStringArray):
 		for path in paths:
-			var ext := path.get_extension().to_lower()
-			var local := "user://media_" + str(Time.get_ticks_usec()) + "." + ext
+			var ext: String = str(path).get_extension().to_lower()
+			var local: String = "user://media_" + str(Time.get_ticks_usec()) + "." + ext
 			if DirAccess.copy_absolute(path, local) != OK:
 				continue
 			layers.append({"path":local,"name":path.get_file(),"keys":[],"gray":false,"kind":"video" if ext == "ogv" else "image"})
