@@ -1,0 +1,4 @@
+using UnityEditor;using UnityEditor.SceneManagement;using UnityEngine;using UnityEditor.Build.Reporting;
+public static class BuildMotion {
+ public static void Build(){var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);new GameObject("Motion X").AddComponent<MotionEditor>();System.IO.Directory.CreateDirectory("Assets/Scenes");EditorSceneManager.SaveScene(scene,"Assets/Scenes/Main.unity");PlayerSettings.productName="Motion X";PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android,"com.motionx.editor");PlayerSettings.bundleVersion="1.0";PlayerSettings.Android.bundleVersionCode=1;PlayerSettings.defaultInterfaceOrientation=UIOrientation.Portrait;System.IO.Directory.CreateDirectory("build/Android");var report=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/Main.unity"},"build/Android/Motion-X.apk",BuildTarget.Android,BuildOptions.None);if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("Build failed");}
+}
