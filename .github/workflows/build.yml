@@ -21,6 +21,13 @@ jobs:
           if [ -d /root/.local/share/godot/export_templates/4.3.stable ] && [ ! -d ~/.local/share/godot/export_templates/4.3.stable ]; then
             cp -r /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
           fi
+      - name: Configure Java and Android signing
+        run: |
+          JAVA_PATH=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")
+          test -x "$JAVA_PATH/bin/java"
+          mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_PATH" "$ANDROID_HOME" "$HOME/.android/debug.keystore" > "$HOME/.config/godot/editor_settings-4.3.tres"
       - name: Import and check scripts
         run: |
           godot --headless --editor --import --path . 
